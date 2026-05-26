@@ -7,6 +7,7 @@ const OMDB_API_KEY = import.meta.env.VITE_OMDB_API_KEY || ''
 function App() {
   const [query, setQuery] = useState('')
   const [movies, setMovies] = useState([])
+  const [ratings, setRatings] = useState({})
   const [status, setStatus] = useState('idle')
   const [message, setMessage] = useState('')
 
@@ -117,6 +118,35 @@ function App() {
       <section className="results" aria-label="Search results">
         {movies.map((movie) => (
           <article className="movie-card" key={movie.imdbID}>
+            <div
+              className="rating-stars"
+              aria-label={`Rate ${movie.Title}`}
+              role="radiogroup"
+            >
+              {Array.from({ length: 10 }, (_, index) => {
+                const score = index + 1
+                const selectedScore = ratings[movie.imdbID] || 0
+
+                return (
+                  <button
+                    aria-checked={selectedScore === score}
+                    aria-label={`${score} star${score === 1 ? '' : 's'}`}
+                    className={score <= selectedScore ? 'is-active' : ''}
+                    key={score}
+                    onClick={() =>
+                      setRatings((currentRatings) => ({
+                        ...currentRatings,
+                        [movie.imdbID]: score,
+                      }))
+                    }
+                    role="radio"
+                    type="button"
+                  >
+                    ★
+                  </button>
+                )
+              })}
+            </div>
             <div className="poster-wrap">
               {movie.Poster && movie.Poster !== 'N/A' ? (
                 <img src={movie.Poster} alt={`${movie.Title} poster`} />
